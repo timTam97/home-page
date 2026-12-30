@@ -48,19 +48,21 @@ html:has(.page) body {
     background: #ffffff;
 }
 
-/* daisyUI makes scrollbars dark on a dark system. This page stays light. */
+/* Keeps scrollbars light on a dark system, where daisyUI makes them dark.
+   "only" also stops browsers darkening the page themselves, as Safari's
+   Adaptive Dark Mode does. Matches the color-scheme tag in the page's head. */
 html:has(.page) {
-    color-scheme: light;
+    color-scheme: light only;
+}
+
+html:has(.page[data-dark-mode]) {
+    color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
     html:has(.page[data-dark-mode]),
     html:has(.page[data-dark-mode]) body {
         background: #0e1613;
-    }
-
-    html:has(.page[data-dark-mode]) {
-        color-scheme: dark;
     }
 }
 

@@ -194,6 +194,12 @@ export default function SimpleScripturePage() {
                 />
                 <meta name="twitter:card" content="summary_large_image" />
                 <meta name="apple-itunes-app" content="app-id=6830668465" />
+                {/* "only" stops browsers darkening the page themselves, as
+                    Safari's Adaptive Dark Mode does. */}
+                <meta
+                    name="color-scheme"
+                    content={DARK_MODE ? "light dark" : "light only"}
+                />
                 {/* Next keeps only one tag per name unless each has a key. */}
                 <meta
                     key="theme-light"

@@ -130,7 +130,7 @@ Words on the left, one phone on the right, like two facing pages of an open book
 
 The page itself stays quiet: white ground, one pale sage half, one typeface and very little decoration. The app's own screens supply the detail. The one dramatic change is at the offline step, where the field behind the phone turns from sage to pine and the page on the phone stays as it was.
 
-The page is light only for now, whatever the visitor's system setting. The dark version is complete but turned off. Setting `DARK_MODE` to `true` in `pages/simplescripture.tsx` makes the page follow the system setting again. Dark values in this document describe that version.
+The page is light only for now, whatever the visitor's system setting. It declares `color-scheme: light only`, so Safari's Adaptive Dark Mode leaves it alone too. The dark version is complete but turned off. Setting `DARK_MODE` to `true` in `pages/simplescripture.tsx` makes the page follow the system setting again. Dark values in this document describe that version.
 
 **Key Characteristics:**
 
