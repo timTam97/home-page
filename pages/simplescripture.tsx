@@ -26,6 +26,10 @@ const TITLE = "SimpleScripture: a simple Bible reader that works offline";
 const DESCRIPTION =
     "The King James Version, commentary, and Greek and Hebrew study tools, all on your iPhone or iPad. Free, and it works offline.";
 
+// Light only for now. Set this to true and the page follows the visitor's
+// system setting, using the dark styles in SimpleScripture.module.css.
+const DARK_MODE: boolean = false;
+
 // The pinned phone only exists beside the text from this width up.
 // Keep in step with the media queries in SimpleScripture.module.css.
 const SIDE_BY_SIDE = "(min-width: 900px)";
@@ -190,18 +194,28 @@ export default function SimpleScripturePage() {
                 />
                 <meta name="twitter:card" content="summary_large_image" />
                 <meta name="apple-itunes-app" content="app-id=6830668465" />
+                {/* Next keeps only one tag per name unless each has a key. */}
                 <meta
+                    key="theme-light"
                     name="theme-color"
                     content="#ffffff"
-                    media="(prefers-color-scheme: light)"
+                    media={
+                        DARK_MODE ? "(prefers-color-scheme: light)" : undefined
+                    }
                 />
-                <meta
-                    name="theme-color"
-                    content="#0e1613"
-                    media="(prefers-color-scheme: dark)"
-                />
+                {DARK_MODE && (
+                    <meta
+                        key="theme-dark"
+                        name="theme-color"
+                        content="#0e1613"
+                        media="(prefers-color-scheme: dark)"
+                    />
+                )}
             </Head>
-            <div className={`${styles.page} ${hanken.className}`}>
+            <div
+                className={`${styles.page} ${hanken.className}`}
+                data-dark-mode={DARK_MODE || undefined}
+            >
                 <header className={styles.bar}>
                     <a className={styles.brand} href="#top">
                         <Image src={appIcon} alt="" width={36} height={36} />

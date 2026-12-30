@@ -128,9 +128,9 @@ components:
 
 Words on the left, one phone on the right, like two facing pages of an open book. The phone stays pinned while the words scroll, and its screen changes to match what is being read. This is the standard app page played straight, kept simple and side by side. Things by Cultured Code and Apple's own app pages are the quality bar.
 
-The page itself stays quiet: white or near-black ground, one pale sage half, one typeface and very little decoration. The app's own screens supply the detail. The one dramatic change is at the offline step, where the field behind the phone turns from sage to pine and the page on the phone stays as it was.
+The page itself stays quiet: white ground, one pale sage half, one typeface and very little decoration. The app's own screens supply the detail. The one dramatic change is at the offline step, where the field behind the phone turns from sage to pine and the page on the phone stays as it was.
 
-Light and dark are both complete versions and follow the system setting. There is no switch.
+The page is light only for now, whatever the visitor's system setting. The dark version is complete but turned off. Setting `DARK_MODE` to `true` in `pages/simplescripture.tsx` makes the page follow the system setting again. Dark values in this document describe that version.
 
 **Key Characteristics:**
 
@@ -142,7 +142,7 @@ Light and dark are both complete versions and follow the system setting. There i
 
 ## Colors
 
-Green-tinted neutrals and one deep green. Tokens are custom properties on `.page`; the `-dark` values here are what the same property becomes under `prefers-color-scheme: dark`.
+Green-tinted neutrals and one deep green. Tokens are custom properties on `.page`; the `-dark` values here are what the same property becomes when `DARK_MODE` is on and the system is dark.
 
 ### Primary
 
@@ -266,7 +266,7 @@ One pine area that ends the page. The app icon (96px), heading and badge sit lef
 - **Do** use real captures from the app, unedited, inside the drawn frames.
 - **Do** describe each screenshot in its alt text by what it shows.
 - **Do** move between screens with the iOS push (0.7s, `cubic-bezier(0.32, 0.72, 0, 1)`), and fade over 0.3s with Reduce Motion.
-- **Do** give every new color a light and a dark value, unless it sits on pine.
+- **Do** give every new color a light and a dark value, unless it sits on pine, so the dark version stays ready to use.
 - **Do** keep the 900px breakpoint the same in `SIDE_BY_SIDE` and the stylesheet.
 
 ### Don't:
@@ -277,4 +277,4 @@ One pine area that ends the page. The app icon (96px), heading and badge sit lef
 - **Don't** alternate the sides of text and phone, or set the features out as a grid of cards.
 - **Don't** retouch, recolor or mock up a screenshot, or restyle scripture.
 - **Don't** add shadows to anything but the devices.
-- **Don't** add a light and dark switch.
+- **Don't** add a light and dark switch for visitors.

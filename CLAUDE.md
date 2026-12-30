@@ -54,6 +54,7 @@ The application uses Next.js Pages Router with four content rendering paths:
    - Static page with its copy in the file; no Notion or remote content
    - Styles in `styles/SimpleScripture.module.css`, images in `public/simplescripture/`
    - From 900px wide, one pinned phone changes screen as each `data-step` section crosses the middle of the window; below that, each feature shows its own phone
+   - Light only for now. The dark styles are kept; set `DARK_MODE` to `true` in the page file to follow the system setting again
 
 ### Styling
 
@@ -73,4 +74,4 @@ The PDF fetching constructs URLs as: `https://${MD_SOURCE_URL}/files/${pathname}
 ## Important Notes
 
 - This uses the **Pages Router**, not the App Router
-- Dark mode is automatic based on system preferences (no toggle)
+- Dark mode is automatic based on system preferences (no toggle), except on `/simplescripture`, which is light only

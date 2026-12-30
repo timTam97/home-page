@@ -27,8 +27,10 @@
     -webkit-font-smoothing: antialiased;
 }
 
+/* Dark mode is kept but off. DARK_MODE in pages/simplescripture.tsx adds the
+   data-dark-mode attribute that these rules need. */
 @media (prefers-color-scheme: dark) {
-    .page {
+    .page[data-dark-mode] {
         --ground: #0e1613;
         --field: #18251f;
         --ink: #eef4f1;
@@ -46,10 +48,19 @@ html:has(.page) body {
     background: #ffffff;
 }
 
+/* daisyUI makes scrollbars dark on a dark system. This page stays light. */
+html:has(.page) {
+    color-scheme: light;
+}
+
 @media (prefers-color-scheme: dark) {
-    html:has(.page),
-    html:has(.page) body {
+    html:has(.page[data-dark-mode]),
+    html:has(.page[data-dark-mode]) body {
         background: #0e1613;
+    }
+
+    html:has(.page[data-dark-mode]) {
+        color-scheme: dark;
     }
 }
 
