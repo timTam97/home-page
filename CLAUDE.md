@@ -29,9 +29,9 @@ npm run deploy
 
 ## Architecture
 
-### Three-Route System
+### Four-Route System
 
-The application uses Next.js Pages Router with three content rendering paths:
+The application uses Next.js Pages Router with four content rendering paths:
 
 1. **Notion-based home page** (`pages/index.tsx`)
    - Fetches content from Notion API using the `PAGE_ID` environment variable
@@ -49,6 +49,11 @@ The application uses Next.js Pages Router with three content rendering paths:
    - Fetches PDFs from the `files/` folder under `MD_SOURCE_URL`
    - Server-side rendered, displays full-screen PDF using native browser viewer
    - URL construction: `https://${MD_SOURCE_URL}/files/${pathname}.pdf`
+
+4. **SimpleScripture product page** (`pages/simplescripture.tsx`)
+   - Static page with its copy in the file; no Notion or remote content
+   - Styles in `styles/SimpleScripture.module.css`, images in `public/simplescripture/`
+   - From 900px wide, one pinned phone changes screen as each `data-step` section crosses the middle of the window; below that, each feature shows its own phone
 
 ### Styling
 
