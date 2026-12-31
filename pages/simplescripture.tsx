@@ -18,8 +18,7 @@ import styles from "../styles/SimpleScripture.module.css";
 const hanken = Hanken_Grotesk({ subsets: ["latin"] });
 
 const PAGE_URL = "https://timsam.au/simplescripture";
-const APP_STORE_URL =
-    "https://apps.apple.com/app/simplescripture/id6830668465";
+const APP_STORE_URL = "https://apps.apple.com/app/simplescripture/id6830668465";
 const GITHUB_URL = "https://github.com/timTam97/simplescripture";
 
 const TITLE = "SimpleScripture: a simple Bible reader that works offline";
@@ -44,8 +43,8 @@ const bundled = [
     ["Strong’s dictionaries", "What the Greek and Hebrew words mean."],
     ["Robinson’s morphology", "The grammar of the Greek, in plain English."],
     [
-        "Hebrew, Aramaic and Greek text",
-        "The original words, from STEPBible’s data.",
+        "Hebrew, Aramaic and Greek interlinear text",
+        "The original words from STEPBible’s data.",
     ],
 ];
 
@@ -63,7 +62,7 @@ const features: Feature[] = [
     {
         id: "interlinear",
         title: "See the words behind each verse",
-        body: "The Hebrew or Greek sits under the verse, with how to say each word and what it means. It is on when you first open the app. Turn off the extras in the reader’s menu and you have the plain King James text.",
+        body: "Interlinear mode - View the original Hebrew and Greek alongside the English KJV.",
         image: interlinear,
         alt: "John 3:16 in the app, with each Greek word underneath, how it is said, its meaning and its grammar.",
     },
@@ -77,15 +76,15 @@ const features: Feature[] = [
     },
     {
         id: "commentary",
-        title: "Read with Matthew Henry",
-        body: "Switch from the Bible to his Concise Commentary for notes on the passage, then switch back.",
+        title: "Read with MHCC",
+        body: "Switch from the Bible to Matthew Henry's Concise Commentary for notes on the passage, then switch back.",
         image: commentary,
         alt: "Matthew Henry’s Concise Commentary open at Genesis 1.",
     },
     {
         id: "search",
         title: "Find the verse you half remember",
-        body: "Search for a word or an exact phrase in the whole Bible, one Testament or one book. Strong’s numbers work too.",
+        body: "Search for a word or an exact phrase in the whole Bible, one Testament or one book. Strong’s numbers work too!",
         image: search,
         alt: "Search results for the word light, starting at Genesis 1:3, with the word highlighted in each verse.",
     },
@@ -163,12 +162,12 @@ export default function SimpleScripturePage() {
                 for (const entry of entries) {
                     if (entry.isIntersecting) {
                         setStep(
-                            Number((entry.target as HTMLElement).dataset.step)
+                            Number((entry.target as HTMLElement).dataset.step),
                         );
                     }
                 }
             },
-            { rootMargin: "-50% 0px -50% 0px" }
+            { rootMargin: "-50% 0px -50% 0px" },
         );
         mainRef.current
             ?.querySelectorAll("[data-step]")
@@ -188,10 +187,7 @@ export default function SimpleScripturePage() {
                 <meta property="og:url" content={PAGE_URL} />
                 <meta property="og:title" content={TITLE} />
                 <meta property="og:description" content={DESCRIPTION} />
-                <meta
-                    property="og:image"
-                    content={`${PAGE_URL}/og.png`}
-                />
+                <meta property="og:image" content={`${PAGE_URL}/og.png`} />
                 <meta name="twitter:card" content="summary_large_image" />
                 <meta name="apple-itunes-app" content="app-id=6830668465" />
                 {/* "only" stops browsers darkening the page themselves, as
@@ -242,13 +238,12 @@ export default function SimpleScripturePage() {
                         <section className={styles.hero} data-step={0}>
                             <h1>A simple Bible reader that works offline.</h1>
                             <p className={styles.lede}>
-                                The King James Version, commentary, and Greek
-                                and Hebrew study tools, all on your iPhone or
-                                iPad.
+                                The KJV, commentary, Greek and Hebrew study
+                                tools - all on your iPhone or iPad.
                             </p>
                             <AppStoreBadge />
                             <p className={styles.small}>
-                                Free. Needs iOS 27 or iPadOS 27.
+                                Free and Open Source. iOS 27+.
                             </p>
                         </section>
 
@@ -288,9 +283,7 @@ export default function SimpleScripturePage() {
                                             />
                                             {index === 0 && sideBySide && (
                                                 <Image
-                                                    className={
-                                                        styles.noSignal
-                                                    }
+                                                    className={styles.noSignal}
                                                     data-shown={
                                                         step >= OFFLINE_STEP ||
                                                         undefined
@@ -307,7 +300,7 @@ export default function SimpleScripturePage() {
                                                 />
                                             )}
                                         </div>
-                                    ) : null
+                                    ) : null,
                                 )}
                             </Phone>
                         </div>
@@ -318,12 +311,10 @@ export default function SimpleScripturePage() {
                                 className={styles.offline}
                                 data-step={OFFLINE_STEP}
                             >
-                                <h2>No signal? Keep reading.</h2>
+                                <h2>A fully featured Scripture experience.</h2>
                                 <p>
-                                    Everything comes with the app, so there is
-                                    nothing more to download and no account to
-                                    make. It works on a plane, out bush, or in
-                                    the back pew.
+                                    Everything comes with the app - nothing to
+                                    download, and no account to create.
                                 </p>
                                 <dl>
                                     {bundled.map(([name, detail]) => (
@@ -394,8 +385,13 @@ export default function SimpleScripturePage() {
                         data-step={LAST_STEP}
                     >
                         <div>
-                            <Image src={appIcon} alt="" width={96} height={96} />
-                            <h2>Free, with nothing to buy inside.</h2>
+                            <Image
+                                src={appIcon}
+                                alt=""
+                                width={96}
+                                height={96}
+                            />
+                            <h2>Free and Open Source.</h2>
                             <AppStoreBadge />
                         </div>
                         <div className={styles.story}>
