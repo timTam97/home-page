@@ -77,7 +77,7 @@ const features: Feature[] = [
     {
         id: "dictionary",
         title: "Browse the Dictionary",
-        body: "The Library tab has a Dictionary of the Bible’s Greek and Hebrew words. See what each one means, how the KJV translates it, and which words are related to it.",
+        body: "View a Dictionary of all Greek and Hebrew words. See what each one means, how it's translated, and any related words.",
         image: dictionary,
         alt: "The Dictionary page for the Greek word agapao, G25: its definition, a count of each way the KJV translates it, and related words.",
     },
