@@ -1,0 +1,593 @@
+/* The SimpleScripture product page. Words on the left, one phone on the right.
+   Below 900px the two stack, and each feature carries its own phone. */
+
+.page {
+    --ground: #ffffff;
+    --field: #eaf0ed;
+    --ink: #10201b;
+    --soft: #3d4f48;
+    --line: #d3ded8;
+    --action: #173f35;
+    --action-hover: #0f2e26;
+    --on-action: #ffffff;
+    --pine: #173f35;
+    --on-pine: #f3f8f5;
+    --on-pine-soft: #c3d4cc;
+    --on-pine-line: #3a5f54;
+
+    --bar: 64px;
+    --gutter: 24px;
+    --phone-width: 300px;
+    --ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+    background: var(--ground);
+    color: var(--ink);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Dark mode is kept but off. DARK_MODE in pages/simplescripture.tsx adds the
+   data-dark-mode attribute that these rules need. */
+@media (prefers-color-scheme: dark) {
+    .page[data-dark-mode] {
+        --ground: #0e1613;
+        --field: #18251f;
+        --ink: #eef4f1;
+        --soft: #aebfb7;
+        --line: #2b3b34;
+        --action: #d5e4dc;
+        --action-hover: #ffffff;
+        --on-action: #10201b;
+    }
+}
+
+/* The space revealed by overscroll belongs to this page too. */
+html:has(.page),
+html:has(.page) body {
+    background: #ffffff;
+}
+
+/* Keeps scrollbars light on a dark system, where daisyUI makes them dark.
+   "only" also stops browsers darkening the page themselves, as Safari's
+   Adaptive Dark Mode does. Matches the color-scheme tag in the page's head. */
+html:has(.page) {
+    color-scheme: light only;
+}
+
+html:has(.page[data-dark-mode]) {
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    html:has(.page[data-dark-mode]),
+    html:has(.page[data-dark-mode]) body {
+        background: #0e1613;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.page) {
+        scroll-behavior: smooth;
+    }
+}
+
+.page ::selection {
+    background: var(--pine);
+    color: var(--on-pine);
+}
+
+.page a:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
+.page h1,
+.page h2 {
+    font-weight: 700;
+    text-wrap: balance;
+}
+
+.page h1 {
+    font-size: clamp(2.75rem, 1.2rem + 4.1vw, 4.75rem);
+    line-height: 1.03;
+    letter-spacing: -0.035em;
+}
+
+.page h2 {
+    font-size: clamp(2rem, 1.35rem + 1.75vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.028em;
+}
+
+.page p {
+    text-wrap: pretty;
+}
+
+/* Bar */
+
+.bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: var(--bar);
+    padding-inline: var(--gutter);
+    background: var(--ground);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: auto;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.nav {
+    display: none;
+    gap: 32px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--soft);
+}
+
+.nav a {
+    padding-block: 10px;
+}
+
+.nav a:hover {
+    color: var(--ink);
+}
+
+.download {
+    padding: 10px 18px;
+    border-radius: 99px;
+    background: var(--action);
+    color: var(--on-action);
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.download:hover {
+    background: var(--action-hover);
+}
+
+.page .download:focus-visible {
+    outline-color: var(--action);
+    border-radius: 99px;
+}
+
+/* Text beside the phone */
+
+.hero {
+    padding: 48px var(--gutter) 48px;
+}
+
+.lede {
+    margin-top: 20px;
+    max-width: 30em;
+    font-size: 1.25rem;
+    line-height: 1.45;
+    color: var(--soft);
+}
+
+.badge {
+    display: block;
+    width: fit-content;
+    margin-top: 28px;
+}
+
+.small {
+    margin-top: 14px;
+    font-size: 1rem;
+    color: var(--soft);
+}
+
+.offline,
+.feature,
+.ipad,
+.close {
+    scroll-margin-top: var(--bar);
+}
+
+.offline {
+    padding: 72px var(--gutter);
+    background: var(--pine);
+    color: var(--on-pine);
+}
+
+.offline > p,
+.feature > p,
+.ipadText > p {
+    margin-top: 16px;
+    max-width: 30em;
+}
+
+.offline > p {
+    color: var(--on-pine-soft);
+}
+
+.offline dl {
+    margin-top: 32px;
+}
+
+.offline dl > div {
+    padding-block: 13px;
+    border-top: 1px solid var(--on-pine-line);
+}
+
+.offline dt {
+    font-weight: 600;
+}
+
+.offline dd {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--on-pine-soft);
+}
+
+.feature {
+    padding-top: 72px;
+}
+
+.feature > h2,
+.feature > p {
+    margin-inline: var(--gutter);
+}
+
+.feature > p,
+.ipadText > p {
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--soft);
+}
+
+/* The field the phone stands on */
+
+.stage,
+.inlineStage {
+    display: flex;
+    justify-content: center;
+    background: var(--field);
+}
+
+.stage {
+    height: 500px;
+    padding-top: 44px;
+    overflow: hidden;
+}
+
+.inlineStage {
+    height: 460px;
+    margin-top: 36px;
+    padding-top: 40px;
+    overflow: hidden;
+}
+
+.inlineStage[data-keep="bottom"] {
+    align-items: flex-end;
+    padding-block: 0 40px;
+}
+
+/* Devices, drawn to the proportions of the hardware */
+
+.phone {
+    container-type: inline-size;
+    flex: none;
+    width: var(--phone-width);
+}
+
+.phoneBody {
+    position: relative;
+    padding: 2.6cqw;
+    border-radius: 17.4cqw;
+    background: #090c0b;
+    box-shadow:
+        inset 0 0 0 0.55cqw #56615c,
+        inset 0 0 0 0.95cqw #1b211e,
+        0 30px 50px -18px rgb(9 28 22 / 0.42),
+        0 8px 16px -6px rgb(9 28 22 / 0.24);
+}
+
+.phoneScreen {
+    position: relative;
+    aspect-ratio: 1206 / 2622;
+    overflow: hidden;
+    border-radius: 14.8cqw;
+    background: #ffffff;
+    isolation: isolate;
+}
+
+.phoneScreen img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.island {
+    position: absolute;
+    top: 6cqw;
+    left: 50%;
+    width: 29.5cqw;
+    height: 8.7cqw;
+    margin-left: -14.75cqw;
+    border-radius: 99px;
+    background: #000000;
+}
+
+.screen {
+    position: absolute;
+    inset: 0;
+}
+
+/* iPad */
+
+.ipad {
+    padding: 72px var(--gutter) 0;
+    overflow: hidden;
+}
+
+.tablet {
+    container-type: inline-size;
+    /* Shorter than the iPad, so it runs off the bottom edge at any width. */
+    aspect-ratio: 1 / 1.13;
+    min-height: 0;
+    margin-top: 40px;
+}
+
+.tabletBody {
+    padding: 3.2cqw;
+    border-radius: 5.4cqw;
+    background: #090c0b;
+    box-shadow:
+        inset 0 0 0 0.3cqw #56615c,
+        0 30px 50px -18px rgb(9 28 22 / 0.42);
+}
+
+.tabletBody img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 2.4cqw;
+}
+
+/* Close */
+
+.close {
+    display: grid;
+    gap: 48px;
+    padding: 80px var(--gutter);
+    background: var(--pine);
+    color: var(--on-pine);
+}
+
+.close h2 {
+    margin-top: 24px;
+    max-width: 11em;
+}
+
+.story {
+    max-width: 34em;
+    color: var(--on-pine-soft);
+}
+
+.story p + p {
+    margin-top: 16px;
+}
+
+.story a {
+    display: inline-block;
+    margin-top: 24px;
+    color: var(--on-pine);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+}
+
+.story a:hover {
+    text-decoration-thickness: 2px;
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 32px;
+    padding: 20px var(--gutter) 32px;
+    background: var(--pine);
+    color: var(--on-pine-soft);
+    font-size: 1rem;
+}
+
+.footer a {
+    padding-block: 10px;
+}
+
+.footer a:hover {
+    color: var(--on-pine);
+}
+
+@media (max-width: 359px) {
+    .page {
+        --gutter: 20px;
+    }
+
+    .bar {
+        gap: 12px;
+    }
+
+    .brand {
+        gap: 8px;
+        font-size: 1rem;
+    }
+}
+
+@media (min-width: 640px) {
+    .page {
+        --gutter: 48px;
+    }
+}
+
+@media (min-width: 900px) {
+    .page {
+        --gutter: max(40px, calc((100vw - 1312px) / 2));
+        --view: calc(100svh - var(--bar));
+        /* As large as fits whole, since the screen's own tab bar matters. */
+        --phone-width: min(
+            372px,
+            calc((100svh - var(--bar) - 72px) / 2.113)
+        );
+    }
+
+    .nav {
+        display: flex;
+    }
+
+    .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .hero,
+    .offline,
+    .feature {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 48px 56px 48px var(--gutter);
+    }
+
+    .hero {
+        min-height: var(--view);
+        align-items: flex-start;
+        padding-block: 32px 64px;
+    }
+
+    .steps {
+        grid-column: 1;
+    }
+
+    .offline {
+        min-height: var(--view);
+        background: none;
+        color: inherit;
+    }
+
+    .offline > p,
+    .offline dd {
+        color: var(--soft);
+    }
+
+    .offline dl > div {
+        border-color: var(--line);
+    }
+
+    .feature {
+        min-height: 68svh;
+    }
+
+    .feature:last-child {
+        min-height: var(--view);
+    }
+
+    .feature > h2,
+    .feature > p {
+        margin-inline: 0;
+    }
+
+    .inlineStage {
+        display: none;
+    }
+
+    .stage {
+        position: sticky;
+        top: var(--bar);
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-items: center;
+        height: var(--view);
+        padding: 0;
+        transition: background-color 0.7s var(--ease);
+    }
+
+    /* The signal goes. The page on the phone doesn't change: this is the same
+       screen captured with no Wi-Fi and no mobile signal, swapped in place. */
+    .stage[data-offline] {
+        background: var(--pine);
+    }
+
+    .phoneScreen .noSignal {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.3s linear;
+    }
+
+    .phoneScreen .noSignal[data-shown] {
+        opacity: 1;
+    }
+
+    /* Screens push in from the right and pop back, as they do in iOS. */
+    .screen {
+        transition:
+            transform 0.7s var(--ease),
+            filter 0.7s var(--ease);
+    }
+
+    .screen[data-position="before"] {
+        transform: translateX(-26%);
+        filter: brightness(0.82);
+    }
+
+    .screen[data-position="after"] {
+        transform: translateX(101%);
+    }
+
+    .ipad {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        padding: 0 var(--gutter) 0;
+        background: var(--field);
+    }
+
+    .ipadText {
+        padding-right: 56px;
+    }
+
+    .tablet {
+        margin-top: 88px;
+    }
+
+    .close {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 0;
+        align-items: end;
+        padding-block: 112px 96px;
+    }
+
+    .close > :first-child {
+        padding-right: 56px;
+    }
+}
+
+/* With Reduce Motion the app fades between chapters, and so does this. */
+@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+    .screen {
+        transition: opacity 0.3s linear;
+    }
+
+    .screen[data-position="before"],
+    .screen[data-position="after"] {
+        transform: none;
+        filter: none;
+        opacity: 0;
+    }
+}
