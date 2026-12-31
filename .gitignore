@@ -1,5 +1,8 @@
-# next.js build output
+# next.js build output and files it generates
 .next
+next-env.d.ts
+AGENTS.md
+*.tsbuildinfo
 
 # dotenv environment variables file (build for Zeit Now)
 .env
@@ -16,3 +19,7 @@ yarn-error.log*
 .history
 infrastructure/cdk.out*
 .vercel
+
+# Claude Code and the Impeccable design tool
+.claude/
+.impeccable/
