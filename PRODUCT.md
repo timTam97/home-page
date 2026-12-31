@@ -38,7 +38,7 @@ timsam.au is Tim's personal site. A visit succeeds when the visitor leaves knowi
 
 - Work history, skills, certifications, hackathon results and education: on the live home page, from Notion.
 - Side projects with public links: SimpleScripture (GitHub and App Store), compcontrol-api and compcontrol-client (GitHub).
-- SimpleScripture 1.2.0 screenshots, app icon and App Store artwork: in the app's own repository under `misc/app-store/`, with the ones in use copied to `public/simplescripture/`. Four there were taken for the page from the same version: reading, reading with no signal, word study and Library. Each file records its own origin. App facts come from that repository's `README.md` and `docs/user-guide.md`.
+- SimpleScripture 1.2.0 screenshots, app icon and App Store artwork: in the app's own repository under `misc/app-store/`, with the ones in use copied to `public/simplescripture/`. Five there were taken for the page from the same version: reading, reading with no signal, word study, Dictionary and Library. Each file records its own origin. App facts come from that repository's `README.md` and `docs/user-guide.md`.
 - Not on hand, do not invent: testimonials, user numbers, app ratings or press.
 
 ## Product Principles

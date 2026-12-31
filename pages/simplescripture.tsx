@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Hanken_Grotesk } from "next/font/google";
 
 import appIcon from "../public/simplescripture/app-icon.png";
-import commentary from "../public/simplescripture/iphone-commentary.png";
+import dictionary from "../public/simplescripture/iphone-dictionary.png";
 import interlinear from "../public/simplescripture/iphone-interlinear.png";
 import ipadDictionary from "../public/simplescripture/ipad-dictionary.png";
 import library from "../public/simplescripture/iphone-library.png";
@@ -75,11 +75,11 @@ const features: Feature[] = [
         keep: "bottom",
     },
     {
-        id: "commentary",
-        title: "Read with MHCC",
-        body: "Switch from the Bible to Matthew Henry's Concise Commentary for notes on the passage, then switch back.",
-        image: commentary,
-        alt: "Matthew Henry’s Concise Commentary open at Genesis 1.",
+        id: "dictionary",
+        title: "Browse the Dictionary",
+        body: "The Library tab has a Dictionary of the Bible’s Greek and Hebrew words. See what each one means, how the KJV translates it, and which words are related to it.",
+        image: dictionary,
+        alt: "The Dictionary page for the Greek word agapao, G25: its definition, a count of each way the KJV translates it, and related words.",
     },
     {
         id: "search",
