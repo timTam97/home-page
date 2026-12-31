@@ -21,9 +21,9 @@ const PAGE_URL = "https://timsam.au/simplescripture";
 const APP_STORE_URL = "https://apps.apple.com/app/simplescripture/id6830668465";
 const GITHUB_URL = "https://github.com/timTam97/simplescripture";
 
-const TITLE = "SimpleScripture: a simple Bible reader that works offline";
+const TITLE = "SimpleScripture: A simple and elegant iOS-native Bible app";
 const DESCRIPTION =
-    "The King James Version, commentary, and Greek and Hebrew study tools, all on your iPhone or iPad. Free, and it works offline.";
+    "KJV, commentary, Greek and Hebrew study tools - all on your iPhone or iPad.";
 
 // Light only for now. Set this to true and the page follows the visitor's
 // system setting, using the dark styles in SimpleScripture.module.css.
@@ -35,13 +35,13 @@ const SIDE_BY_SIDE = "(min-width: 900px)";
 const PHONE_SIZES = `${SIDE_BY_SIDE} 372px, 300px`;
 
 const bundled = [
-    ["King James Version", "The whole Bible, with the words of Christ in red."],
+    ["King James Version", "The whole Bible with the words of Christ in red."],
     [
         "Matthew Henry’s Concise Commentary",
-        "Notes to read alongside the passage.",
+        "A condensed commentary on almost every verse in the Bible.",
     ],
     ["Strong’s dictionaries", "What the Greek and Hebrew words mean."],
-    ["Robinson’s morphology", "The grammar of the Greek, in plain English."],
+    ["Robinson’s morphology", "Greek grammar in plain English."],
     [
         "Hebrew, Aramaic and Greek interlinear text",
         "The original words from STEPBible’s data.",
@@ -62,14 +62,14 @@ const features: Feature[] = [
     {
         id: "interlinear",
         title: "See the words behind each verse",
-        body: "Interlinear mode - View the original Hebrew and Greek alongside the English KJV.",
+        body: "Interlinear mode - view the original Hebrew and Greek alongside the English KJV.",
         image: interlinear,
         alt: "John 3:16 in the app, with each Greek word underneath, how it is said, its meaning and its grammar.",
     },
     {
         id: "word-study",
         title: "Tap a word to look it up",
-        body: "Tap a word in the King James and its Strong’s entry opens over the page. From there, find the other verses that use it, or open its full page in the Dictionary.",
+        body: "Tap any word in the Bible and its Strong’s entry opens over the page. Find the other verses that use it or explore further in the Dictionary.",
         image: wordStudy,
         alt: "The Strong’s entry for the Greek word agapao, open over John 3:16.",
         keep: "bottom",
@@ -84,7 +84,7 @@ const features: Feature[] = [
     {
         id: "search",
         title: "Find the verse you half remember",
-        body: "Search for a word or an exact phrase in the whole Bible, one Testament or one book. Strong’s numbers work too!",
+        body: "Search for a word or an exact phrase across Scripture. Strong’s numbers work too!",
         image: search,
         alt: "Search results for the word light, starting at Genesis 1:3, with the word highlighted in each verse.",
     },
@@ -215,6 +215,7 @@ export default function SimpleScripturePage() {
                 )}
             </Head>
             <div
+                id="top"
                 className={`${styles.page} ${hanken.className}`}
                 data-dark-mode={DARK_MODE || undefined}
             >
@@ -233,10 +234,10 @@ export default function SimpleScripturePage() {
                     </a>
                 </header>
 
-                <main id="top" ref={mainRef}>
+                <main ref={mainRef}>
                     <div className={styles.split}>
                         <section className={styles.hero} data-step={0}>
-                            <h1>A simple Bible reader that works offline.</h1>
+                            <h1>A simple and elegant iOS-native Bible app.</h1>
                             <p className={styles.lede}>
                                 The KJV, commentary, Greek and Hebrew study
                                 tools - all on your iPhone or iPad.
@@ -314,7 +315,7 @@ export default function SimpleScripturePage() {
                                 <h2>A fully featured Scripture experience.</h2>
                                 <p>
                                     Everything comes with the app - nothing to
-                                    download, and no account to create.
+                                    download and no account to create.
                                 </p>
                                 <dl>
                                     {bundled.map(([name, detail]) => (
@@ -361,10 +362,9 @@ export default function SimpleScripturePage() {
                         <div className={styles.ipadText}>
                             <h2>More room on iPad</h2>
                             <p>
-                                On the bigger screen, the Dictionary keeps its
-                                list of words next to the entry you are reading.
-                                Look up a Greek or Hebrew word, see what it
-                                means, and see how the King James translates it.
+                                SimpleScripture is optimised for the iPad's
+                                bigger screen. It's a great companion for your
+                                study of God's Word.
                             </p>
                         </div>
                         <div className={styles.tablet}>

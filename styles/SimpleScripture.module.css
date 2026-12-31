@@ -105,12 +105,11 @@ html:has(.page[data-dark-mode]) {
     text-wrap: pretty;
 }
 
-/* Bar */
+/* Bar. Pinned only from 900px up. On an iPhone, Safari can let the page show
+   through behind the status bar, above a pinned bar, and it clips anything the
+   bar puts there to cover it. Removing the apple-itunes-app tag doesn't help. */
 
 .bar {
-    position: sticky;
-    top: 0;
-    z-index: 10;
     display: flex;
     align-items: center;
     gap: 32px;
@@ -188,13 +187,6 @@ html:has(.page[data-dark-mode]) {
     margin-top: 14px;
     font-size: 1rem;
     color: var(--soft);
-}
-
-.offline,
-.feature,
-.ipad,
-.close {
-    scroll-margin-top: var(--bar);
 }
 
 .offline {
@@ -446,8 +438,21 @@ html:has(.page[data-dark-mode]) {
         );
     }
 
+    .bar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
     .nav {
         display: flex;
+    }
+
+    .offline,
+    .feature,
+    .ipad,
+    .close {
+        scroll-margin-top: var(--bar);
     }
 
     .split {
