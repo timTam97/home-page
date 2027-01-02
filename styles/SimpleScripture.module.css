@@ -316,6 +316,8 @@ html:has(.page[data-dark-mode]) {
         inset 0 0 0 0.95cqw #1b211e,
         0 30px 50px -18px rgb(9 28 22 / 0.42),
         0 8px 16px -6px rgb(9 28 22 / 0.24);
+    /* Its own layer. Otherwise Safari paints the shadow twice in the corners. */
+    transform: translateZ(0);
 }
 
 .phoneScreen {
@@ -323,6 +325,8 @@ html:has(.page[data-dark-mode]) {
     aspect-ratio: 1206 / 2622;
     overflow: hidden;
     border-radius: 14.8cqw;
+    /* Safari loses the rounded corners above while the pieces inside move. */
+    clip-path: inset(0 round 14.8cqw);
     background: #ffffff;
     isolation: isolate;
 }
@@ -438,9 +442,17 @@ html:has(.page[data-dark-mode]) {
 
 @media (prefers-reduced-motion: no-preference) {
     .screen {
-        transition:
-            transform 0.7s var(--ease),
-            filter 0.7s var(--ease);
+        transition: transform 0.7s var(--ease);
+    }
+
+    /* Dims a screen that something has moved in front of. */
+    .screen::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: #000000;
+        opacity: 0;
+        transition: opacity 0.7s var(--ease);
     }
 
     /* Push: in from the right and back out, as iOS moves between places. */
@@ -450,7 +462,10 @@ html:has(.page[data-dark-mode]) {
 
     .screen[data-leave="push"][data-position="before"] {
         transform: translateX(-26%);
-        filter: brightness(0.82);
+    }
+
+    .screen[data-leave="push"][data-position="before"]::after {
+        opacity: 0.18;
     }
 
     /* Verse: the chapter clears, verse 16 rises to the top, and its Greek opens
@@ -473,11 +488,12 @@ html:has(.page[data-dark-mode]) {
             clip-path 0s 0.76s;
     }
 
-    /* Once it lands, the verse in the capture underneath takes its place. */
+    /* Once it lands, the verse in the capture underneath takes its place. The
+       two overlap for a moment, or Safari shows a frame with neither. */
     .verse {
         transition:
             transform 0.6s var(--ease) 0.14s,
-            opacity 0s 0.76s;
+            opacity 0s 0.86s;
     }
 
     .screen[data-position="after"] .chrome,
@@ -486,13 +502,14 @@ html:has(.page[data-dark-mode]) {
         transition: opacity 0.2s linear 0.3s;
     }
 
-    /* Cropped to below verse 16, so there is only ever one of it. */
+    /* Cropped to below verse 16 before the copy sets off, so there is only ever
+       one of it. */
     .screen[data-position="after"] .rows img {
         mask-position: 0 100%;
         clip-path: inset(26.3% 0 0 0);
         transition:
             mask-position 0.1s linear,
-            clip-path 0s;
+            clip-path 0s 0.05s;
     }
 
     .screen[data-position="after"] .verse {
@@ -531,13 +548,13 @@ html:has(.page[data-dark-mode]) {
         animation: none;
     }
 
-    .screen[data-leave="sheet"] {
-        transition: filter 0.3s linear;
+    .screen[data-leave="sheet"]::after {
+        transition: opacity 0.3s linear;
     }
 
-    .screen[data-leave="sheet"][data-position="before"] {
-        filter: brightness(0.8);
-        transition: filter 0.3s linear var(--tap);
+    .screen[data-leave="sheet"][data-position="before"]::after {
+        opacity: 0.2;
+        transition: opacity 0.3s linear var(--tap);
     }
 
     .sheet {
@@ -615,7 +632,6 @@ html:has(.page[data-dark-mode]) {
         clip-path: inset(0 round 0);
         transition:
             transform 0.7s var(--ease),
-            filter 0.7s var(--ease),
             clip-path 0.6s var(--ease) 0.1s,
             opacity 0.1s linear;
     }

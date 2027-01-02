@@ -227,9 +227,12 @@ function PhoneScreen({
     );
 }
 
+// How much of a feature's phone must show before it moves on.
+const IN_VIEW = 0.9;
+
 // The phone inside a feature on the stacked layout. It waits on the screen
-// before its own, then moves on once, when most of it is in view. It renders
-// already moved on, so it is right without scripts too.
+// before its own, then moves on once, when nearly all of it is in view. It
+// renders already moved on, so it is right without scripts too.
 function FeaturePhone({ feature }: { feature: Feature }) {
     const ref = React.useRef<HTMLDivElement>(null);
     const [arrived, setArrived] = React.useState(true);
@@ -239,6 +242,9 @@ function FeaturePhone({ feature }: { feature: Feature }) {
     React.useEffect(() => {
         const stage = ref.current;
         if (!moves || !stage) return;
+        // A link straight to this feature. The browser may not have scrolled
+        // here yet, so the check below could miss that it is being seen.
+        if (window.location.hash === `#${feature.id}`) return;
         let first = true;
         let stopped = false;
         const observer = new IntersectionObserver(
@@ -254,7 +260,18 @@ function FeaturePhone({ feature }: { feature: Feature }) {
                     } else {
                         setArrived(false);
                     }
-                } else if (entry.intersectionRatio >= 0.6) {
+                    return;
+                }
+                // A phone held sideways is shorter than the stage, so there
+                // it only has to fill the window.
+                const room = Math.min(
+                    entry.boundingClientRect.height,
+                    entry.rootBounds?.height ?? window.innerHeight,
+                );
+                if (
+                    entry.isIntersecting &&
+                    entry.intersectionRect.height >= room * IN_VIEW
+                ) {
                     observer.disconnect();
                     const images = [...stage.querySelectorAll("img")];
                     Promise.allSettled(
@@ -268,14 +285,14 @@ function FeaturePhone({ feature }: { feature: Feature }) {
                     });
                 }
             },
-            { threshold: 0.6 },
+            { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
         );
         observer.observe(stage);
         return () => {
             stopped = true;
             observer.disconnect();
         };
-    }, [moves]);
+    }, [moves, feature.id]);
 
     return (
         <div ref={ref} className={styles.inlineStage} data-keep={feature.keep}>
@@ -322,23 +339,30 @@ export default function SimpleScripturePage() {
         return () => query.removeEventListener("change", update);
     }, []);
 
-    // The step crossing the middle of the window decides what the phone shows.
+    // A step keeps the phone until it has left the middle fifth of the window.
+    // By then the next step's text is in view, whichever way you scroll.
     React.useEffect(() => {
         if (!sideBySide) {
             setStep(0);
             return;
         }
+        const inMiddle = new Set<Element>();
         const observer = new IntersectionObserver(
             (entries) => {
                 for (const entry of entries) {
-                    if (entry.isIntersecting) {
-                        setStep(
-                            Number((entry.target as HTMLElement).dataset.step),
-                        );
-                    }
+                    if (entry.isIntersecting) inMiddle.add(entry.target);
+                    else inMiddle.delete(entry.target);
                 }
+                const steps = [...inMiddle].map((element) =>
+                    Number((element as HTMLElement).dataset.step),
+                );
+                setStep((step) =>
+                    steps.length === 0 || steps.includes(step)
+                        ? step
+                        : Math.max(...steps),
+                );
             },
-            { rootMargin: "-50% 0px -50% 0px" },
+            { rootMargin: "-40% 0px -40% 0px" },
         );
         mainRef.current
             ?.querySelectorAll("[data-step]")

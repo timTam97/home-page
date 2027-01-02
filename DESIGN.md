@@ -193,7 +193,7 @@ Apostrophes are curly. A dash in a sentence is a spaced en dash, with a no-break
 
 The phone is as large as fits whole, up to 372px wide: `min(372px, (100svh - 64px - 72px) / 2.113)`. The hero, the offline step and the last feature are at least a full view tall; the other features are at least 68svh. The iPad section and the close keep the same two columns.
 
-**Below 900px wide or 500px tall:** one column. The bar keeps only the brand and Download. The hero's phone stands on a 500px stage, and each feature has its own phone (300px wide) on a 460px stage. The stage crops the phone at the bottom, or at the top when the point of the screen is at its lower end (`data-keep="bottom"`). The first three feature phones start on the screen before their own and move on once, when 60% of the stage is in view. Search and Library stay still. The offline section becomes a full-width pine band.
+**Below 900px wide or 500px tall:** one column. The bar keeps only the brand and Download. The hero's phone stands on a 500px stage, and each feature has its own phone (300px wide) on a 460px stage. The stage crops the phone at the bottom, or at the top when the point of the screen is at its lower end (`data-keep="bottom"`). The first three feature phones start on the screen before their own and move on once, when 90% of the stage is in view (or it fills 90% of a window shorter than the stage). Search and Library stay still. The offline section becomes a full-width pine band.
 
 **Gutters:** 24px by default, 20px below 360px, 48px from 640px.
 
@@ -254,7 +254,7 @@ Each screen has an `enter` that says how it takes over from the one before. All 
 - **Grow** (word study to Dictionary): the Dictionary page fades in inside the sheet's outline with its ἀγαπάω exactly over the sheet's, then grows to fill the screen. In the app, "Open in Dictionary" closes the sheet and switches to the Library instead.
 - **Push** (Search and Library): the next screen slides in from 101% to the right while the old one moves 26% left and dims to 0.82 brightness.
 - **Built from captures:** every moving piece is a real capture, cropped. A finished screen is always the whole capture. The crops and distances are percentages measured from the 1206 by 2622 files, so replacing the reading, interlinear, word study or Dictionary screenshot means measuring them again.
-- **When:** the section crossing the middle of the window decides the screen.
+- **When:** a section keeps the phone until it has left the middle fifth of the window (40% to 60% down). By then the next section's text is in view, scrolling either way.
 - **Offline:** the field turns pine over 0.7s on the same curve. The screenshot fades over 0.3s to the same page captured with no Wi-Fi and no mobile signal, so only the status bar changes.
 - **Reduce Motion:** every screen fades in over the last one in 0.3s, with no flash or movement, and jumps within the page don't scroll smoothly.
 
