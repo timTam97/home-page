@@ -50,12 +50,25 @@ const bundled = [
     ],
 ];
 
-type Feature = {
+// How a screen takes over from the one before it. The first three follow one
+// verse down to one word, so each starts from something already on the screen.
+//   verse: the verse lifts to the top and its Greek opens underneath.
+//   sheet: the tapped word flashes and its entry rises over the page.
+//   grow:  the entry grows from that sheet to a full page.
+//   push:  a different place in the app, so it slides in as iOS does.
+type Enter = "verse" | "sheet" | "grow" | "push";
+
+type Screen = {
     id: string;
-    title: string;
-    body: string;
     image: StaticImageData;
     alt: string;
+    enter?: Enter;
+};
+
+type Feature = Screen & {
+    title: string;
+    body: string;
+    enter: Enter;
     // Which end of the screen to keep when a small display crops the phone.
     keep?: "bottom";
 };
@@ -63,6 +76,7 @@ type Feature = {
 const features: Feature[] = [
     {
         id: "interlinear",
+        enter: "verse",
         title: "See the words behind each verse",
         body: "Interlinear mode\u00a0– view the original Hebrew and Greek alongside the English KJV.",
         image: interlinear,
@@ -70,6 +84,7 @@ const features: Feature[] = [
     },
     {
         id: "word-study",
+        enter: "sheet",
         title: "Tap a word to look it up",
         body: "Tap any word in the Bible and its Strong’s entry opens over the page. Find the other verses that use it or explore further in the Dictionary.",
         image: wordStudy,
@@ -78,6 +93,7 @@ const features: Feature[] = [
     },
     {
         id: "dictionary",
+        enter: "grow",
         title: "Browse the Dictionary",
         body: "View a Dictionary of all Greek and Hebrew words. See what each one means, how it’s translated, and any related words.",
         image: dictionary,
@@ -85,6 +101,7 @@ const features: Feature[] = [
     },
     {
         id: "search",
+        enter: "push",
         title: "Find the verse you half remember",
         body: "Search for a word or an exact phrase across Scripture. Strong’s numbers work too!",
         image: search,
@@ -92,6 +109,7 @@ const features: Feature[] = [
     },
     {
         id: "library",
+        enter: "push",
         title: "Keep your place",
         body: "Bookmark verses, sort them into folders with their own highlight colour, and go back to what you were reading.",
         image: library,
@@ -99,7 +117,7 @@ const features: Feature[] = [
     },
 ];
 
-const screens = [
+const screens: Screen[] = [
     {
         id: "reading",
         image: reading,
@@ -123,6 +141,157 @@ function Phone({ children }: { children: React.ReactNode }) {
                 <div className={styles.phoneScreen}>{children}</div>
                 <span className={styles.island} />
             </div>
+        </div>
+    );
+}
+
+type Position = "before" | "current" | "after";
+
+// One screen in a phone. Some take over in pieces, and each piece is a real
+// capture cropped to one part, so a finished screen is always the whole capture.
+function PhoneScreen({
+    index,
+    position,
+    decorative = false,
+    pinned = false,
+    offline,
+}: {
+    index: number;
+    position: Position;
+    decorative?: boolean;
+    pinned?: boolean;
+    // For the reading screen where it can lose its signal: whether it has.
+    offline?: boolean;
+}) {
+    const { image, alt, enter } = screens[index];
+    const capture = {
+        sizes: PHONE_SIZES,
+        quality: 90,
+        // Otherwise a piece can be blank for a frame as it starts to move.
+        decoding: "sync" as const,
+        loading: pinned ? ("eager" as const) : undefined,
+        fetchPriority: pinned
+            ? index === 0
+                ? ("high" as const)
+                : ("low" as const)
+            : undefined,
+    };
+    const main = { ...capture, src: image, alt: decorative ? "" : alt };
+    const piece = { ...capture, alt: "", "aria-hidden": true };
+
+    return (
+        <div
+            className={styles.screen}
+            data-enter={enter}
+            data-leave={screens[index + 1]?.enter}
+            data-position={position}
+            aria-hidden={decorative || position !== "current"}
+        >
+            {enter === "verse" ? (
+                <>
+                    <span className={styles.gap} />
+                    <Image {...main} className={styles.chrome} />
+                    <div className={styles.rows}>
+                        <Image {...piece} src={image} />
+                    </div>
+                    <Image {...piece} className={styles.verse} src={reading} />
+                </>
+            ) : enter === "sheet" ? (
+                <>
+                    <div className={styles.behind}>
+                        <Image {...main} />
+                    </div>
+                    <span className={styles.tapped} />
+                    <Image {...piece} className={styles.sheet} src={image} />
+                </>
+            ) : enter === "grow" ? (
+                <>
+                    <Image {...main} className={styles.entry} />
+                    <Image {...piece} className={styles.status} src={image} />
+                </>
+            ) : (
+                <Image {...main} aria-hidden={offline} />
+            )}
+            {offline !== undefined && (
+                <Image
+                    {...capture}
+                    className={styles.noSignal}
+                    data-shown={offline || undefined}
+                    src={readingOffline}
+                    alt="The same page of John 3 with no Wi-Fi and no mobile signal."
+                    aria-hidden={!offline}
+                    fetchPriority="low"
+                />
+            )}
+        </div>
+    );
+}
+
+// The phone inside a feature on the stacked layout. It waits on the screen
+// before its own, then moves on once, when most of it is in view. It renders
+// already moved on, so it is right without scripts too.
+function FeaturePhone({ feature }: { feature: Feature }) {
+    const ref = React.useRef<HTMLDivElement>(null);
+    const [arrived, setArrived] = React.useState(true);
+    const index = screens.indexOf(feature);
+    const moves = feature.enter !== "push";
+
+    React.useEffect(() => {
+        const stage = ref.current;
+        if (!moves || !stage) return;
+        let first = true;
+        let stopped = false;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (first) {
+                    first = false;
+                    // Already seen, or scrolled past: leave it as it is.
+                    if (
+                        entry.isIntersecting ||
+                        entry.boundingClientRect.top < 0
+                    ) {
+                        observer.disconnect();
+                    } else {
+                        setArrived(false);
+                    }
+                } else if (entry.intersectionRatio >= 0.6) {
+                    observer.disconnect();
+                    const images = [...stage.querySelectorAll("img")];
+                    Promise.allSettled(
+                        images.map((image) => {
+                            // Lazy images that are cropped out never load.
+                            image.loading = "eager";
+                            return image.decode();
+                        }),
+                    ).then(() => {
+                        if (!stopped) setArrived(true);
+                    });
+                }
+            },
+            { threshold: 0.6 },
+        );
+        observer.observe(stage);
+        return () => {
+            stopped = true;
+            observer.disconnect();
+        };
+    }, [moves]);
+
+    return (
+        <div ref={ref} className={styles.inlineStage} data-keep={feature.keep}>
+            <Phone>
+                {moves && (
+                    <PhoneScreen
+                        index={index - 1}
+                        position={arrived ? "before" : "current"}
+                        decorative
+                    />
+                )}
+                <PhoneScreen
+                    index={index}
+                    position={arrived ? "current" : "after"}
+                />
+            </Phone>
         </div>
     );
 }
@@ -263,52 +432,23 @@ export default function SimpleScripturePage() {
                             <Phone>
                                 {screens.map((screen, index) =>
                                     index === 0 || sideBySide ? (
-                                        <div
+                                        <PhoneScreen
                                             key={screen.id}
-                                            className={styles.screen}
-                                            data-position={
+                                            index={index}
+                                            position={
                                                 index < activeScreen
                                                     ? "before"
                                                     : index > activeScreen
                                                       ? "after"
                                                       : "current"
                                             }
-                                            aria-hidden={index !== activeScreen}
-                                        >
-                                            <Image
-                                                src={screen.image}
-                                                alt={screen.alt}
-                                                sizes={PHONE_SIZES}
-                                                quality={90}
-                                                loading="eager"
-                                                fetchPriority={
-                                                    index === 0 ? "high" : "low"
-                                                }
-                                                aria-hidden={
-                                                    index === 0 &&
-                                                    sideBySide &&
-                                                    step >= OFFLINE_STEP
-                                                }
-                                            />
-                                            {index === 0 && sideBySide && (
-                                                <Image
-                                                    className={styles.noSignal}
-                                                    data-shown={
-                                                        step >= OFFLINE_STEP ||
-                                                        undefined
-                                                    }
-                                                    src={readingOffline}
-                                                    alt="The same page of John 3 with no Wi-Fi and no mobile signal."
-                                                    aria-hidden={
-                                                        step < OFFLINE_STEP
-                                                    }
-                                                    sizes={PHONE_SIZES}
-                                                    quality={90}
-                                                    loading="eager"
-                                                    fetchPriority="low"
-                                                />
-                                            )}
-                                        </div>
+                                            pinned
+                                            offline={
+                                                index === 0 && sideBySide
+                                                    ? step >= OFFLINE_STEP
+                                                    : undefined
+                                            }
+                                        />
                                     ) : null,
                                 )}
                             </Phone>
@@ -345,19 +485,7 @@ export default function SimpleScripturePage() {
                                 >
                                     <h2>{feature.title}</h2>
                                     <p>{feature.body}</p>
-                                    <div
-                                        className={styles.inlineStage}
-                                        data-keep={feature.keep}
-                                    >
-                                        <Phone>
-                                            <Image
-                                                src={feature.image}
-                                                alt={feature.alt}
-                                                sizes={PHONE_SIZES}
-                                                quality={90}
-                                            />
-                                        </Phone>
-                                    </div>
+                                    <FeaturePhone feature={feature} />
                                 </section>
                             ))}
                         </div>
@@ -430,7 +558,7 @@ export default function SimpleScripturePage() {
                 </footer>
             </div>
             <noscript>
-                <style>{`.${styles.inlineStage}{display:block !important}`}</style>
+                <style>{`.${styles.inlineStage}{display:flex !important}`}</style>
             </noscript>
         </>
     );

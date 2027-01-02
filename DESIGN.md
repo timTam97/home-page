@@ -135,7 +135,7 @@ The page is light only for now, whatever the visitor's system setting. It declar
 **Key Characteristics:**
 
 - One pinned phone beside the words from 900px wide and 500px tall; a phone with each feature below that.
-- Screens push in from the right and pop back, as they do in iOS.
+- The phone follows one verse down to one word, then pushes between places as iOS does. Nothing else on the page moves by itself.
 - Large, tight headings and plain text in one family.
 - Pine fills an area only for the offline moment and the close.
 - Real, unedited app screenshots in drawn device frames.
@@ -193,7 +193,7 @@ Apostrophes are curly. A dash in a sentence is a spaced en dash, with a no-break
 
 The phone is as large as fits whole, up to 372px wide: `min(372px, (100svh - 64px - 72px) / 2.113)`. The hero, the offline step and the last feature are at least a full view tall; the other features are at least 68svh. The iPad section and the close keep the same two columns.
 
-**Below 900px wide or 500px tall:** one column. The bar keeps only the brand and Download. The hero's phone stands on a 500px stage, and each feature has its own phone (300px wide) on a 460px stage. The stage crops the phone at the bottom, or at the top when the point of the screen is at its lower end (`data-keep="bottom"`). The offline section becomes a full-width pine band.
+**Below 900px wide or 500px tall:** one column. The bar keeps only the brand and Download. The hero's phone stands on a 500px stage, and each feature has its own phone (300px wide) on a 460px stage. The stage crops the phone at the bottom, or at the top when the point of the screen is at its lower end (`data-keep="bottom"`). The first three feature phones start on the screen before their own and move on once, when 60% of the stage is in view. Search and Library stay still. The offline section becomes a full-width pine band.
 
 **Gutters:** 24px by default, 20px below 360px, 48px from 640px.
 
@@ -229,11 +229,11 @@ Slim, solid and always there. It is 64px tall, sticky, on ground. The app icon (
 
 ### Download Button
 
-The one drawn button: a pill with 10px 18px padding in the action color. The background changes on hover over 0.2s. Focus is a 3px outline in the action color, 4px away, and keeps the pill shape. It has no separate active style.
+The one drawn button: a pill with 10px 18px padding in the action color. The background changes on hover over 0.2s. Focus is a 3px outline in the action color, 4px away, and keeps the pill shape. Pressed, it dims to 0.6 at once and comes back over 0.25s.
 
 ### App Store Badge
 
-Apple's own black badge artwork (168 by 56px), unaltered, in both light and dark. It appears in the hero and in the close.
+Apple's own black badge artwork (168 by 56px), unaltered, in both light and dark. It appears in the hero and in the close. Pressed, it dims as Download does.
 
 ### Links
 
@@ -247,10 +247,16 @@ A plain definition list of what comes with the app. Each row has a hairline abov
 
 The signature component. A drawn iPhone frame holds a full screenshot (1206 by 2622) with the island drawn over it. In the pinned phone, all screens are stacked and each is `before`, `current` or `after`.
 
-- **Push:** the next screen slides in from 101% to the right while the old one moves 26% left and dims to 0.82 brightness. Both take 0.7s on `cubic-bezier(0.32, 0.72, 0, 1)`. Scrolling back reverses it.
+Each screen has an `enter` that says how it takes over from the one before. All of them use `cubic-bezier(0.32, 0.72, 0, 1)`. The push takes 0.7s each way; the other three take 0.6s and go back in 0.45s.
+
+- **Verse** (reading to interlinear): the chapter clears, John 3:16 rises to the top of the page, and its Greek opens underneath it from the top down.
+- **Sheet** (interlinear to word study): "loved" flashes system blue at 35% for 0.45s, as a tapped word does in the app. After 0.18s the page dims to 0.8 and the Strong's entry rises over it. On the stacked layout the word is cropped out, so the sheet doesn't wait.
+- **Grow** (word study to Dictionary): the Dictionary page fades in inside the sheet's outline with its ἀγαπάω exactly over the sheet's, then grows to fill the screen. In the app, "Open in Dictionary" closes the sheet and switches to the Library instead.
+- **Push** (Search and Library): the next screen slides in from 101% to the right while the old one moves 26% left and dims to 0.82 brightness.
+- **Built from captures:** every moving piece is a real capture, cropped. A finished screen is always the whole capture. The crops and distances are percentages measured from the 1206 by 2622 files, so replacing the reading, interlinear, word study or Dictionary screenshot means measuring them again.
 - **When:** the section crossing the middle of the window decides the screen.
 - **Offline:** the field turns pine over 0.7s on the same curve. The screenshot fades over 0.3s to the same page captured with no Wi-Fi and no mobile signal, so only the status bar changes.
-- **Reduce Motion:** screens fade over 0.3s instead of sliding, and jumps within the page don't scroll smoothly.
+- **Reduce Motion:** every screen fades in over the last one in 0.3s, with no flash or movement, and jumps within the page don't scroll smoothly.
 
 ### iPad
 
@@ -267,7 +273,7 @@ One pine area that ends the page. The app icon (96px), heading and badge sit lef
 - **Do** keep words on the left and the one pinned phone on the right from 900px up.
 - **Do** use real captures from the app, unedited, inside the drawn frames.
 - **Do** describe each screenshot in its alt text by what it shows.
-- **Do** move between screens with the iOS push (0.7s, `cubic-bezier(0.32, 0.72, 0, 1)`), and fade over 0.3s with Reduce Motion.
+- **Do** start a screen's move from something already on the phone when the two share it, and use the iOS push when they don't. Fade over 0.3s with Reduce Motion.
 - **Do** give every new color a light and a dark value, unless it sits on pine, so the dark version stays ready to use.
 - **Do** keep the 900px by 500px breakpoint the same in `SIDE_BY_SIDE` and the stylesheet.
 
@@ -279,4 +285,5 @@ One pine area that ends the page. The app icon (96px), heading and badge sit lef
 - **Don't** alternate the sides of text and phone, or set the features out as a grid of cards.
 - **Don't** retouch, recolor or mock up a screenshot, or restyle scripture.
 - **Don't** add shadows to anything but the devices.
+- **Don't** animate the text, the sections or the iPad as they scroll in. The phone is the only thing that moves.
 - **Don't** add a light and dark switch for visitors.

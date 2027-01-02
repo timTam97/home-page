@@ -161,7 +161,9 @@ html:has(.page[data-dark-mode]) {
     color: var(--on-action);
     font-size: 1rem;
     font-weight: 600;
-    transition: background-color 0.2s;
+    transition:
+        background-color 0.2s,
+        opacity 0.25s;
 }
 
 .download:hover {
@@ -191,6 +193,23 @@ html:has(.page[data-dark-mode]) {
     display: block;
     width: fit-content;
     margin-top: 28px;
+}
+
+/* Pressed, the two download buttons dim at once and come back gently, as
+   buttons do in iOS. They leave for the App Store, which can take a moment. */
+.download,
+.badge {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.badge {
+    transition: opacity 0.25s;
+}
+
+.download:active,
+.badge:active {
+    opacity: 0.6;
+    transition-duration: 0s;
 }
 
 .small {
@@ -328,6 +347,320 @@ html:has(.page[data-dark-mode]) {
 .screen {
     position: absolute;
     inset: 0;
+}
+
+/* How one screen takes over from another. Each is "before", "current" or
+   "after". The rules here without a position draw a finished screen, which is
+   always the whole capture. The moves are all in the reduced-motion queries
+   below.
+
+   Positions inside a screen are percentages of the 1206 by 2622 captures,
+   measured from the captures themselves. */
+
+.chrome,
+.rows,
+.verse,
+.behind,
+.sheet,
+.entry,
+.status {
+    position: absolute;
+    inset: 0;
+}
+
+/* The status bar and the top and bottom controls, which hold still while the
+   page between them changes. */
+.chrome {
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% 12.9%,
+        0 12.9%,
+        0 90.3%,
+        100% 90.3%,
+        100% 100%,
+        0 100%
+    );
+}
+
+.rows {
+    clip-path: inset(12.7% 0 9.5% 0);
+    background: #ffffff;
+}
+
+/* For the move only: verse 16 from the reading screen, and the space it leaves
+   there. It is set the same in both captures, 933px further up in this one. */
+.verse {
+    clip-path: inset(48.67% 0 38.9% 0);
+    transform: translateY(-35.584%);
+    opacity: 0;
+}
+
+.gap {
+    position: absolute;
+    inset: 48.67% 0 38.37%;
+    background: #ffffff;
+    opacity: 0;
+}
+
+/* Over "loved" in verse 16. */
+.tapped {
+    position: absolute;
+    top: 13.3%;
+    left: 34.3%;
+    width: 11.3%;
+    height: 3%;
+    background: rgb(0 136 255 / 0.35);
+    mix-blend-mode: multiply;
+    opacity: 0;
+}
+
+/* The sheet's own outline, just inside its top edge, where the capture has the
+   last of the page's text. */
+.sheet {
+    clip-path: inset(
+        47.6% 1.99% 0.92% 1.99% round 8.8cqw 8.8cqw 12.2cqw 12.2cqw
+    );
+}
+
+/* The Dictionary page without its status bar, which holds still. */
+.screen[data-enter="grow"] {
+    background: #ffffff;
+}
+
+.entry {
+    clip-path: inset(5.5% 0 0 0);
+}
+
+.status {
+    clip-path: inset(0 0 94.4% 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .screen {
+        transition:
+            transform 0.7s var(--ease),
+            filter 0.7s var(--ease);
+    }
+
+    /* Push: in from the right and back out, as iOS moves between places. */
+    .screen[data-enter="push"][data-position="after"] {
+        transform: translateX(101%);
+    }
+
+    .screen[data-leave="push"][data-position="before"] {
+        transform: translateX(-26%);
+        filter: brightness(0.82);
+    }
+
+    /* Verse: the chapter clears, verse 16 rises to the top, and its Greek opens
+       underneath it, line by line. */
+    .chrome {
+        transition: opacity 0.2s linear;
+    }
+
+    .rows {
+        transition: opacity 0.16s linear;
+    }
+
+    .rows img {
+        mask-image: linear-gradient(#000000 46%, transparent 54%);
+        mask-size: 100% 220%;
+        mask-position: 0 0;
+        clip-path: inset(0);
+        transition:
+            mask-position 0.54s cubic-bezier(0.33, 0, 0.2, 1) 0.3s,
+            clip-path 0s 0.76s;
+    }
+
+    /* Once it lands, the verse in the capture underneath takes its place. */
+    .verse {
+        transition:
+            transform 0.6s var(--ease) 0.14s,
+            opacity 0s 0.76s;
+    }
+
+    .screen[data-position="after"] .chrome,
+    .screen[data-position="after"] .rows {
+        opacity: 0;
+        transition: opacity 0.2s linear 0.3s;
+    }
+
+    /* Cropped to below verse 16, so there is only ever one of it. */
+    .screen[data-position="after"] .rows img {
+        mask-position: 0 100%;
+        clip-path: inset(26.3% 0 0 0);
+        transition:
+            mask-position 0.1s linear,
+            clip-path 0s;
+    }
+
+    .screen[data-position="after"] .verse {
+        transform: none;
+        opacity: 1;
+        transition:
+            transform 0.4s var(--ease) 0.1s,
+            opacity 0s;
+    }
+
+    .screen[data-enter="verse"]:not([data-position="after"]) .gap {
+        opacity: 1;
+        transition: opacity 0s;
+    }
+
+    .gap {
+        transition: opacity 0s 0.5s;
+    }
+
+    /* Sheet: the word flashes as it does in the app, in the same blue for the
+       same time. Then the page dims and its entry rises. */
+    .phoneScreen {
+        --tap: 0.18s;
+    }
+
+    /* The word is cropped out of this phone, so there is nothing to wait for. */
+    .inlineStage[data-keep="bottom"] .phoneScreen {
+        --tap: 0s;
+    }
+
+    .tapped {
+        animation: tapped 0.45s step-end;
+    }
+
+    .screen[data-position="after"] .tapped {
+        animation: none;
+    }
+
+    .screen[data-leave="sheet"] {
+        transition: filter 0.3s linear;
+    }
+
+    .screen[data-leave="sheet"][data-position="before"] {
+        filter: brightness(0.8);
+        transition: filter 0.3s linear var(--tap);
+    }
+
+    .sheet {
+        transition: transform 0.6s var(--ease) var(--tap);
+    }
+
+    .screen[data-position="after"] .sheet {
+        transform: translateY(53%);
+        transition: transform 0.45s var(--ease);
+    }
+
+    /* The Greek clears before the plain page shows, so the two are never on top
+       of each other. What clears it dims in step with the page, so it has no
+       edge under verse 16, which is in both and stays. */
+    .behind {
+        isolation: isolate;
+        transition: opacity 0.12s linear calc(var(--tap) + 0.06s);
+    }
+
+    .behind::before {
+        content: "";
+        position: absolute;
+        inset: 25.8% 0 0;
+        z-index: -1;
+        background: #cccccc;
+        transition: background-color 0.3s linear var(--tap);
+    }
+
+    /* Leaves out the sheet in this capture, which would show above the one that
+       is rising. The band at the bottom is the page in the sheet's corners. */
+    .behind img {
+        clip-path: polygon(
+            0 0,
+            100% 0,
+            100% 47.6%,
+            0 47.6%,
+            0 93%,
+            100% 93%,
+            100% 100%,
+            0 100%
+        );
+        transition:
+            opacity 0.14s linear calc(var(--tap) + 0.18s),
+            clip-path 0s calc(var(--tap) + 0.6s);
+    }
+
+    .screen[data-position="after"] .behind {
+        opacity: 0;
+        transition: opacity 0.14s linear 0.12s;
+    }
+
+    .screen[data-position="after"] .behind::before {
+        background: #ffffff;
+        transition: background-color 0.3s linear;
+    }
+
+    .screen[data-position="after"] .behind img {
+        clip-path: polygon(
+            0 0,
+            100% 0,
+            100% 47.45%,
+            0 47.45%,
+            0 93%,
+            100% 93%,
+            100% 100%,
+            0 100%
+        );
+        opacity: 0;
+        transition: opacity 0.1s linear 0.04s;
+    }
+
+    /* Grow: the Dictionary page fades in inside the sheet's outline, sized and
+       placed so its Greek word sits exactly on the sheet's. Then it grows. */
+    .screen[data-enter="grow"] {
+        clip-path: inset(0 round 0);
+        transition:
+            transform 0.7s var(--ease),
+            filter 0.7s var(--ease),
+            clip-path 0.6s var(--ease) 0.1s,
+            opacity 0.1s linear;
+    }
+
+    .entry {
+        transform-origin: 0 0;
+        transition: transform 0.6s var(--ease) 0.1s;
+    }
+
+    .screen[data-enter="grow"][data-position="after"] {
+        clip-path: inset(
+            47.6% 1.99% 0.92% 1.99% round 8.8cqw 8.8cqw 12.2cqw 12.2cqw
+        );
+        opacity: 0;
+        transition:
+            clip-path 0.45s var(--ease),
+            opacity 0.1s linear 0.35s;
+    }
+
+    .screen[data-position="after"] .entry {
+        transform: translate(1.94%, 36.05%) scale(0.961);
+        transition: transform 0.45s var(--ease);
+    }
+}
+
+@keyframes tapped {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+/* With Reduce Motion the app fades between chapters, and so does this. The new
+   screen fades over the old one, which stays put. */
+@media (prefers-reduced-motion: reduce) {
+    .screen {
+        transition: opacity 0.3s linear;
+    }
+
+    .screen[data-position="after"] {
+        opacity: 0;
+    }
 }
 
 /* iPad */
@@ -555,22 +888,6 @@ html:has(.page[data-dark-mode]) {
         opacity: 1;
     }
 
-    /* Screens push in from the right and pop back, as they do in iOS. */
-    .screen {
-        transition:
-            transform 0.7s var(--ease),
-            filter 0.7s var(--ease);
-    }
-
-    .screen[data-position="before"] {
-        transform: translateX(-26%);
-        filter: brightness(0.82);
-    }
-
-    .screen[data-position="after"] {
-        transform: translateX(101%);
-    }
-
     .ipad {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -596,19 +913,5 @@ html:has(.page[data-dark-mode]) {
 
     .close > :first-child {
         padding-right: 56px;
-    }
-}
-
-/* With Reduce Motion the app fades between chapters, and so does this. */
-@media (min-width: 900px) and (min-height: 500px) and (prefers-reduced-motion: reduce) {
-    .screen {
-        transition: opacity 0.3s linear;
-    }
-
-    .screen[data-position="before"],
-    .screen[data-position="after"] {
-        transform: none;
-        filter: none;
-        opacity: 0;
     }
 }
