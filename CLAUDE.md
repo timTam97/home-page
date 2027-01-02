@@ -53,7 +53,7 @@ The application uses Next.js Pages Router with four content rendering paths:
 4. **SimpleScripture product page** (`pages/simplescripture.tsx`)
    - Static page with its copy in the file; no Notion or remote content
    - Styles in `styles/SimpleScripture.module.css`, images in `public/simplescripture/`
-   - From 900px wide, one pinned phone changes screen as each `data-step` section crosses the middle of the window; below that, each feature shows its own phone
+   - From 900px wide and 500px tall, one pinned phone changes screen as each `data-step` section crosses the middle of the window; below that, each feature shows its own phone
    - Light only for now. The dark styles are kept; set `DARK_MODE` to `true` in the page file to follow the system setting again
 
 ### Styling

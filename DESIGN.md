@@ -134,7 +134,7 @@ The page is light only for now, whatever the visitor's system setting. It declar
 
 **Key Characteristics:**
 
-- One pinned phone beside the words from 900px up; a phone with each feature below that.
+- One pinned phone beside the words from 900px wide and 500px tall; a phone with each feature below that.
 - Screens push in from the right and pop back, as they do in iOS.
 - Large, tight headings and plain text in one family.
 - Pine fills an area only for the offline moment and the close.
@@ -183,15 +183,17 @@ Headings are bold and tight; text is plain and generously sized. The only serif 
 - **Brand** (600, 19px, -0.01em): the name in the bar. It drops to 16px below 360px.
 - **Small, Nav and Button** (16px at 400, 500 and 600): requirements, list details and the footer; bar links; Download.
 
-Headings use `text-wrap: balance` and paragraphs use `text-wrap: pretty`. Nothing on the page is set smaller than 16px.
+Headings and bundled list terms use `text-wrap: balance`; paragraphs and list details use `text-wrap: pretty`. "iOS-native" in the `h1` never breaks at its hyphen. Nothing on the page is set smaller than 16px.
+
+Apostrophes are curly. A dash in a sentence is a spaced en dash, with a no-break space before it so it never starts a line.
 
 ## Layout
 
-**From 900px:** two equal columns. Words sit left, centered vertically, with 56px between them and the column edge. The right column is one sticky stage, full height below the 64px bar. The outer gutter is `max(40px, (100vw - 1312px) / 2)`, so content stops at 1312px while the field and pine run to the window's edge.
+**From 900px wide and 500px tall:** two equal columns. "From 900px" elsewhere in this document means both. The height keeps large iPhones in landscape on the stacked layout, where a phone that fits whole would be too small to read. Words sit left, centered vertically, with 56px between them and the column edge. The right column is one sticky stage, full height below the 64px bar. The outer gutter is `max(40px, (100vw - 1312px) / 2)`, so content stops at 1312px while the field and pine run to the window's edge.
 
 The phone is as large as fits whole, up to 372px wide: `min(372px, (100svh - 64px - 72px) / 2.113)`. The hero, the offline step and the last feature are at least a full view tall; the other features are at least 68svh. The iPad section and the close keep the same two columns.
 
-**Below 900px:** one column. The bar keeps only the brand and Download. The hero's phone stands on a 500px stage, and each feature has its own phone (300px wide) on a 460px stage. The stage crops the phone at the bottom, or at the top when the point of the screen is at its lower end (`data-keep="bottom"`). The offline section becomes a full-width pine band.
+**Below 900px wide or 500px tall:** one column. The bar keeps only the brand and Download. The hero's phone stands on a 500px stage, and each feature has its own phone (300px wide) on a 460px stage. The stage crops the phone at the bottom, or at the top when the point of the screen is at its lower end (`data-keep="bottom"`). The offline section becomes a full-width pine band.
 
 **Gutters:** 24px by default, 20px below 360px, 48px from 640px.
 
@@ -223,7 +225,7 @@ Borders appear only as 1px hairlines between rows of the bundled list.
 
 ### Bar
 
-Slim, solid and always there. It is 64px tall, sticky, on ground. The app icon (36px) and name sit left. Three links and Download sit right, 32px apart. Links are soft ink and turn ink on hover; they are hidden below 900px.
+Slim, solid and always there. It is 64px tall, sticky, on ground. The app icon (36px) and name sit left. Three links and Download sit right, 32px apart. Links are soft ink and turn ink on hover over 0.2s; they are hidden below 900px. The brand is a link to the top, 44px tall.
 
 ### Download Button
 
@@ -235,7 +237,7 @@ Apple's own black badge artwork (168 by 56px), unaltered, in both light and dark
 
 ### Links
 
-The story link is on-pine, 600, with a 1px underline 5px below the text that thickens to 2px on hover. Footer links are on-pine-soft and turn on-pine on hover. Apart from Download, focus is a 3px outline in the current text color, 4px away, with a 6px radius.
+The story link is on-pine, 600, with a 1px underline 5px below the text that thickens to 2px on hover. Its padding makes it at least 44px tall without moving the text. Footer links are on-pine-soft and turn on-pine on hover over 0.2s. Apart from Download, focus is a 3px outline in the current text color, 4px away, with a 6px radius.
 
 ### Bundled List
 
@@ -267,7 +269,7 @@ One pine area that ends the page. The app icon (96px), heading and badge sit lef
 - **Do** describe each screenshot in its alt text by what it shows.
 - **Do** move between screens with the iOS push (0.7s, `cubic-bezier(0.32, 0.72, 0, 1)`), and fade over 0.3s with Reduce Motion.
 - **Do** give every new color a light and a dark value, unless it sits on pine, so the dark version stays ready to use.
-- **Do** keep the 900px breakpoint the same in `SIDE_BY_SIDE` and the stylesheet.
+- **Do** keep the 900px by 500px breakpoint the same in `SIDE_BY_SIDE` and the stylesheet.
 
 ### Don't:
 

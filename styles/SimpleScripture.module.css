@@ -1,5 +1,6 @@
 /* The SimpleScripture product page. Words on the left, one phone on the right.
-   Below 900px the two stack, and each feature carries its own phone. */
+   Below 900px wide or 500px tall the two stack, and each feature carries its
+   own phone. */
 
 .page {
     --ground: #ffffff;
@@ -101,13 +102,20 @@ html:has(.page[data-dark-mode]) {
     letter-spacing: -0.028em;
 }
 
-.page p {
+.page p,
+.page dd {
     text-wrap: pretty;
 }
 
-/* Bar. Pinned only from 900px up. On an iPhone, Safari can let the page show
-   through behind the status bar, above a pinned bar, and it clips anything the
-   bar puts there to cover it. Removing the apple-itunes-app tag doesn't help. */
+/* Keeps a hyphenated word whole at the end of a line. */
+.nowrap {
+    white-space: nowrap;
+}
+
+/* Bar. Pinned only beside the pinned phone. On an iPhone, Safari can let the
+   page show through behind the status bar, above a pinned bar, and it clips
+   anything the bar puts there to cover it. Removing the apple-itunes-app tag
+   doesn't help. */
 
 .bar {
     display: flex;
@@ -123,6 +131,7 @@ html:has(.page[data-dark-mode]) {
     align-items: center;
     gap: 10px;
     margin-right: auto;
+    padding-block: 4px;
     font-size: 1.1875rem;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -138,6 +147,7 @@ html:has(.page[data-dark-mode]) {
 
 .nav a {
     padding-block: 10px;
+    transition: color 0.2s;
 }
 
 .nav a:hover {
@@ -217,6 +227,7 @@ html:has(.page[data-dark-mode]) {
 
 .offline dt {
     font-weight: 600;
+    text-wrap: balance;
 }
 
 .offline dd {
@@ -374,9 +385,12 @@ html:has(.page[data-dark-mode]) {
     margin-top: 16px;
 }
 
+/* The padding makes it a full-size touch target; the margins take the padding
+   back, so the link still lines up with the badge. */
 .story a {
     display: inline-block;
-    margin-top: 24px;
+    margin-block: 15px -9px;
+    padding-block: 9px;
     color: var(--on-pine);
     font-weight: 600;
     text-decoration: underline;
@@ -400,6 +414,7 @@ html:has(.page[data-dark-mode]) {
 
 .footer a {
     padding-block: 10px;
+    transition: color 0.2s;
 }
 
 .footer a:hover {
@@ -427,7 +442,8 @@ html:has(.page[data-dark-mode]) {
     }
 }
 
-@media (min-width: 900px) {
+/* Side by side. Keep in step with SIDE_BY_SIDE in pages/simplescripture.tsx. */
+@media (min-width: 900px) and (min-height: 500px) {
     .page {
         --gutter: max(40px, calc((100vw - 1312px) / 2));
         --view: calc(100svh - var(--bar));
@@ -584,7 +600,7 @@ html:has(.page[data-dark-mode]) {
 }
 
 /* With Reduce Motion the app fades between chapters, and so does this. */
-@media (min-width: 900px) and (prefers-reduced-motion: reduce) {
+@media (min-width: 900px) and (min-height: 500px) and (prefers-reduced-motion: reduce) {
     .screen {
         transition: opacity 0.3s linear;
     }

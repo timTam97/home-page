@@ -23,15 +23,17 @@ const GITHUB_URL = "https://github.com/timTam97/simplescripture";
 
 const TITLE = "SimpleScripture: A simple and elegant iOS-native Bible app";
 const DESCRIPTION =
-    "KJV, commentary, Greek and Hebrew study tools - all on your iPhone or iPad.";
+    "KJV, commentary, Greek and Hebrew study tools – all on your iPhone or iPad.";
 
 // Light only for now. Set this to true and the page follows the visitor's
 // system setting, using the dark styles in SimpleScripture.module.css.
 const DARK_MODE: boolean = false;
 
-// The pinned phone only exists beside the text from this width up.
+// The pinned phone only exists beside the text from this size up. The height
+// keeps large iPhones in landscape on the stacked layout, where a phone that
+// fits whole would be too small to read.
 // Keep in step with the media queries in SimpleScripture.module.css.
-const SIDE_BY_SIDE = "(min-width: 900px)";
+const SIDE_BY_SIDE = "(min-width: 900px) and (min-height: 500px)";
 const PHONE_SIZES = `${SIDE_BY_SIDE} 372px, 300px`;
 
 const bundled = [
@@ -62,7 +64,7 @@ const features: Feature[] = [
     {
         id: "interlinear",
         title: "See the words behind each verse",
-        body: "Interlinear mode - view the original Hebrew and Greek alongside the English KJV.",
+        body: "Interlinear mode\u00a0– view the original Hebrew and Greek alongside the English KJV.",
         image: interlinear,
         alt: "John 3:16 in the app, with each Greek word underneath, how it is said, its meaning and its grammar.",
     },
@@ -77,7 +79,7 @@ const features: Feature[] = [
     {
         id: "dictionary",
         title: "Browse the Dictionary",
-        body: "View a Dictionary of all Greek and Hebrew words. See what each one means, how it's translated, and any related words.",
+        body: "View a Dictionary of all Greek and Hebrew words. See what each one means, how it’s translated, and any related words.",
         image: dictionary,
         alt: "The Dictionary page for the Greek word agapao, G25: its definition, a count of each way the KJV translates it, and related words.",
     },
@@ -237,10 +239,16 @@ export default function SimpleScripturePage() {
                 <main ref={mainRef}>
                     <div className={styles.split}>
                         <section className={styles.hero} data-step={0}>
-                            <h1>A simple and elegant iOS-native Bible app.</h1>
+                            <h1>
+                                A simple and elegant{" "}
+                                <span className={styles.nowrap}>
+                                    iOS-native
+                                </span>{" "}
+                                Bible app.
+                            </h1>
                             <p className={styles.lede}>
                                 The KJV, commentary, Greek and Hebrew study
-                                tools - all on your iPhone or iPad.
+                                tools&nbsp;– all on your iPhone or iPad.
                             </p>
                             <AppStoreBadge />
                             <p className={styles.small}>
@@ -314,8 +322,9 @@ export default function SimpleScripturePage() {
                             >
                                 <h2>A fully featured Scripture experience.</h2>
                                 <p>
-                                    Everything comes with the app - nothing to
-                                    download and no account to create.
+                                    Everything comes with the app and works
+                                    offline&nbsp;– nothing to download and no
+                                    account to create.
                                 </p>
                                 <dl>
                                     {bundled.map(([name, detail]) => (
@@ -362,9 +371,9 @@ export default function SimpleScripturePage() {
                         <div className={styles.ipadText}>
                             <h2>More room on iPad</h2>
                             <p>
-                                SimpleScripture is optimised for the iPad's
-                                bigger screen. It's a great companion for your
-                                study of God's Word.
+                                SimpleScripture is optimised for the iPad’s
+                                bigger screen. It’s a great companion for your
+                                study of God’s Word.
                             </p>
                         </div>
                         <div className={styles.tablet}>
@@ -372,7 +381,7 @@ export default function SimpleScripturePage() {
                                 <Image
                                     src={ipadDictionary}
                                     alt="The Dictionary on iPad. A list of Greek words on the left, and the entry for agape, love, on the right."
-                                    sizes="(min-width: 900px) 600px, 92vw"
+                                    sizes={`${SIDE_BY_SIDE} 600px, 92vw`}
                                     quality={90}
                                 />
                             </div>
