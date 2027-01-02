@@ -23,15 +23,17 @@ const GITHUB_URL = "https://github.com/timTam97/simplescripture";
 
 const TITLE = "SimpleScripture: A simple and elegant iOS-native Bible app";
 const DESCRIPTION =
-    "KJV, commentary, Greek and Hebrew study tools - all on your iPhone or iPad.";
+    "KJV, commentary, Greek and Hebrew study tools – all on your iPhone or iPad.";
 
 // Light only for now. Set this to true and the page follows the visitor's
 // system setting, using the dark styles in SimpleScripture.module.css.
 const DARK_MODE: boolean = false;
 
-// The pinned phone only exists beside the text from this width up.
+// The pinned phone only exists beside the text from this size up. The height
+// keeps large iPhones in landscape on the stacked layout, where a phone that
+// fits whole would be too small to read.
 // Keep in step with the media queries in SimpleScripture.module.css.
-const SIDE_BY_SIDE = "(min-width: 900px)";
+const SIDE_BY_SIDE = "(min-width: 900px) and (min-height: 500px)";
 const PHONE_SIZES = `${SIDE_BY_SIDE} 372px, 300px`;
 
 const bundled = [
@@ -48,12 +50,25 @@ const bundled = [
     ],
 ];
 
-type Feature = {
+// How a screen takes over from the one before it. The first three follow one
+// verse down to one word, so each starts from something already on the screen.
+//   verse: the verse lifts to the top and its Greek opens underneath.
+//   sheet: the tapped word flashes and its entry rises over the page.
+//   grow:  the entry grows from that sheet to a full page.
+//   push:  a different place in the app, so it slides in as iOS does.
+type Enter = "verse" | "sheet" | "grow" | "push";
+
+type Screen = {
     id: string;
-    title: string;
-    body: string;
     image: StaticImageData;
     alt: string;
+    enter?: Enter;
+};
+
+type Feature = Screen & {
+    title: string;
+    body: string;
+    enter: Enter;
     // Which end of the screen to keep when a small display crops the phone.
     keep?: "bottom";
 };
@@ -61,13 +76,15 @@ type Feature = {
 const features: Feature[] = [
     {
         id: "interlinear",
+        enter: "verse",
         title: "See the words behind each verse",
-        body: "Interlinear mode - view the original Hebrew and Greek alongside the English KJV.",
+        body: "Interlinear mode\u00a0– view the original Hebrew and Greek alongside the English KJV.",
         image: interlinear,
         alt: "John 3:16 in the app, with each Greek word underneath, how it is said, its meaning and its grammar.",
     },
     {
         id: "word-study",
+        enter: "sheet",
         title: "Tap a word to look it up",
         body: "Tap any word in the Bible and its Strong’s entry opens over the page. Find the other verses that use it or explore further in the Dictionary.",
         image: wordStudy,
@@ -76,13 +93,15 @@ const features: Feature[] = [
     },
     {
         id: "dictionary",
+        enter: "grow",
         title: "Browse the Dictionary",
-        body: "View a Dictionary of all Greek and Hebrew words. See what each one means, how it's translated, and any related words.",
+        body: "View a Dictionary of all Greek and Hebrew words. See what each one means, how it’s translated, and any related words.",
         image: dictionary,
         alt: "The Dictionary page for the Greek word agapao, G25: its definition, a count of each way the KJV translates it, and related words.",
     },
     {
         id: "search",
+        enter: "push",
         title: "Find the verse you half remember",
         body: "Search for a word or an exact phrase across Scripture. Strong’s numbers work too!",
         image: search,
@@ -90,6 +109,7 @@ const features: Feature[] = [
     },
     {
         id: "library",
+        enter: "push",
         title: "Keep your place",
         body: "Bookmark verses, sort them into folders with their own highlight colour, and go back to what you were reading.",
         image: library,
@@ -97,7 +117,7 @@ const features: Feature[] = [
     },
 ];
 
-const screens = [
+const screens: Screen[] = [
     {
         id: "reading",
         image: reading,
@@ -121,6 +141,174 @@ function Phone({ children }: { children: React.ReactNode }) {
                 <div className={styles.phoneScreen}>{children}</div>
                 <span className={styles.island} />
             </div>
+        </div>
+    );
+}
+
+type Position = "before" | "current" | "after";
+
+// One screen in a phone. Some take over in pieces, and each piece is a real
+// capture cropped to one part, so a finished screen is always the whole capture.
+function PhoneScreen({
+    index,
+    position,
+    decorative = false,
+    pinned = false,
+    offline,
+}: {
+    index: number;
+    position: Position;
+    decorative?: boolean;
+    pinned?: boolean;
+    // For the reading screen where it can lose its signal: whether it has.
+    offline?: boolean;
+}) {
+    const { image, alt, enter } = screens[index];
+    const capture = {
+        sizes: PHONE_SIZES,
+        quality: 90,
+        // Otherwise a piece can be blank for a frame as it starts to move.
+        decoding: "sync" as const,
+        loading: pinned ? ("eager" as const) : undefined,
+        fetchPriority: pinned
+            ? index === 0
+                ? ("high" as const)
+                : ("low" as const)
+            : undefined,
+    };
+    const main = { ...capture, src: image, alt: decorative ? "" : alt };
+    const piece = { ...capture, alt: "", "aria-hidden": true };
+
+    return (
+        <div
+            className={styles.screen}
+            data-enter={enter}
+            data-leave={screens[index + 1]?.enter}
+            data-position={position}
+            aria-hidden={decorative || position !== "current"}
+        >
+            {enter === "verse" ? (
+                <>
+                    <span className={styles.gap} />
+                    <Image {...main} className={styles.chrome} />
+                    <div className={styles.rows}>
+                        <Image {...piece} src={image} />
+                    </div>
+                    <Image {...piece} className={styles.verse} src={reading} />
+                </>
+            ) : enter === "sheet" ? (
+                <>
+                    <div className={styles.behind}>
+                        <Image {...main} />
+                    </div>
+                    <span className={styles.tapped} />
+                    <Image {...piece} className={styles.sheet} src={image} />
+                </>
+            ) : enter === "grow" ? (
+                <>
+                    <Image {...main} className={styles.entry} />
+                    <Image {...piece} className={styles.status} src={image} />
+                </>
+            ) : (
+                <Image {...main} aria-hidden={offline} />
+            )}
+            {offline !== undefined && (
+                <Image
+                    {...capture}
+                    className={styles.noSignal}
+                    data-shown={offline || undefined}
+                    src={readingOffline}
+                    alt="The same page of John 3 with no Wi-Fi and no mobile signal."
+                    aria-hidden={!offline}
+                    fetchPriority="low"
+                />
+            )}
+        </div>
+    );
+}
+
+// How much of a feature's phone must show before it moves on.
+const IN_VIEW = 0.9;
+
+// The phone inside a feature on the stacked layout. It waits on the screen
+// before its own, then moves on once, when nearly all of it is in view. It
+// renders already moved on, so it is right without scripts too.
+function FeaturePhone({ feature }: { feature: Feature }) {
+    const ref = React.useRef<HTMLDivElement>(null);
+    const [arrived, setArrived] = React.useState(true);
+    const index = screens.indexOf(feature);
+    const moves = feature.enter !== "push";
+
+    React.useEffect(() => {
+        const stage = ref.current;
+        if (!moves || !stage) return;
+        // A link straight to this feature. The browser may not have scrolled
+        // here yet, so the check below could miss that it is being seen.
+        if (window.location.hash === `#${feature.id}`) return;
+        let first = true;
+        let stopped = false;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (first) {
+                    first = false;
+                    // Already seen, or scrolled past: leave it as it is.
+                    if (
+                        entry.isIntersecting ||
+                        entry.boundingClientRect.top < 0
+                    ) {
+                        observer.disconnect();
+                    } else {
+                        setArrived(false);
+                    }
+                    return;
+                }
+                // A phone held sideways is shorter than the stage, so there
+                // it only has to fill the window.
+                const room = Math.min(
+                    entry.boundingClientRect.height,
+                    entry.rootBounds?.height ?? window.innerHeight,
+                );
+                if (
+                    entry.isIntersecting &&
+                    entry.intersectionRect.height >= room * IN_VIEW
+                ) {
+                    observer.disconnect();
+                    const images = [...stage.querySelectorAll("img")];
+                    Promise.allSettled(
+                        images.map((image) => {
+                            // Lazy images that are cropped out never load.
+                            image.loading = "eager";
+                            return image.decode();
+                        }),
+                    ).then(() => {
+                        if (!stopped) setArrived(true);
+                    });
+                }
+            },
+            { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+        );
+        observer.observe(stage);
+        return () => {
+            stopped = true;
+            observer.disconnect();
+        };
+    }, [moves, feature.id]);
+
+    return (
+        <div ref={ref} className={styles.inlineStage} data-keep={feature.keep}>
+            <Phone>
+                {moves && (
+                    <PhoneScreen
+                        index={index - 1}
+                        position={arrived ? "before" : "current"}
+                        decorative
+                    />
+                )}
+                <PhoneScreen
+                    index={index}
+                    position={arrived ? "current" : "after"}
+                />
+            </Phone>
         </div>
     );
 }
@@ -151,23 +339,30 @@ export default function SimpleScripturePage() {
         return () => query.removeEventListener("change", update);
     }, []);
 
-    // The step crossing the middle of the window decides what the phone shows.
+    // A step keeps the phone until it has left the middle fifth of the window.
+    // By then the next step's text is in view, whichever way you scroll.
     React.useEffect(() => {
         if (!sideBySide) {
             setStep(0);
             return;
         }
+        const inMiddle = new Set<Element>();
         const observer = new IntersectionObserver(
             (entries) => {
                 for (const entry of entries) {
-                    if (entry.isIntersecting) {
-                        setStep(
-                            Number((entry.target as HTMLElement).dataset.step),
-                        );
-                    }
+                    if (entry.isIntersecting) inMiddle.add(entry.target);
+                    else inMiddle.delete(entry.target);
                 }
+                const steps = [...inMiddle].map((element) =>
+                    Number((element as HTMLElement).dataset.step),
+                );
+                setStep((step) =>
+                    steps.length === 0 || steps.includes(step)
+                        ? step
+                        : Math.max(...steps),
+                );
             },
-            { rootMargin: "-50% 0px -50% 0px" },
+            { rootMargin: "-40% 0px -40% 0px" },
         );
         mainRef.current
             ?.querySelectorAll("[data-step]")
@@ -237,10 +432,16 @@ export default function SimpleScripturePage() {
                 <main ref={mainRef}>
                     <div className={styles.split}>
                         <section className={styles.hero} data-step={0}>
-                            <h1>A simple and elegant iOS-native Bible app.</h1>
+                            <h1>
+                                A simple and elegant{" "}
+                                <span className={styles.nowrap}>
+                                    iOS-native
+                                </span>{" "}
+                                Bible app.
+                            </h1>
                             <p className={styles.lede}>
                                 The KJV, commentary, Greek and Hebrew study
-                                tools - all on your iPhone or iPad.
+                                tools&nbsp;– all on your iPhone or iPad.
                             </p>
                             <AppStoreBadge />
                             <p className={styles.small}>
@@ -255,52 +456,23 @@ export default function SimpleScripturePage() {
                             <Phone>
                                 {screens.map((screen, index) =>
                                     index === 0 || sideBySide ? (
-                                        <div
+                                        <PhoneScreen
                                             key={screen.id}
-                                            className={styles.screen}
-                                            data-position={
+                                            index={index}
+                                            position={
                                                 index < activeScreen
                                                     ? "before"
                                                     : index > activeScreen
                                                       ? "after"
                                                       : "current"
                                             }
-                                            aria-hidden={index !== activeScreen}
-                                        >
-                                            <Image
-                                                src={screen.image}
-                                                alt={screen.alt}
-                                                sizes={PHONE_SIZES}
-                                                quality={90}
-                                                loading="eager"
-                                                fetchPriority={
-                                                    index === 0 ? "high" : "low"
-                                                }
-                                                aria-hidden={
-                                                    index === 0 &&
-                                                    sideBySide &&
-                                                    step >= OFFLINE_STEP
-                                                }
-                                            />
-                                            {index === 0 && sideBySide && (
-                                                <Image
-                                                    className={styles.noSignal}
-                                                    data-shown={
-                                                        step >= OFFLINE_STEP ||
-                                                        undefined
-                                                    }
-                                                    src={readingOffline}
-                                                    alt="The same page of John 3 with no Wi-Fi and no mobile signal."
-                                                    aria-hidden={
-                                                        step < OFFLINE_STEP
-                                                    }
-                                                    sizes={PHONE_SIZES}
-                                                    quality={90}
-                                                    loading="eager"
-                                                    fetchPriority="low"
-                                                />
-                                            )}
-                                        </div>
+                                            pinned
+                                            offline={
+                                                index === 0 && sideBySide
+                                                    ? step >= OFFLINE_STEP
+                                                    : undefined
+                                            }
+                                        />
                                     ) : null,
                                 )}
                             </Phone>
@@ -314,8 +486,9 @@ export default function SimpleScripturePage() {
                             >
                                 <h2>A fully featured Scripture experience.</h2>
                                 <p>
-                                    Everything comes with the app - nothing to
-                                    download and no account to create.
+                                    Everything comes with the app and works
+                                    offline&nbsp;– nothing to download and no
+                                    account to create.
                                 </p>
                                 <dl>
                                     {bundled.map(([name, detail]) => (
@@ -336,19 +509,7 @@ export default function SimpleScripturePage() {
                                 >
                                     <h2>{feature.title}</h2>
                                     <p>{feature.body}</p>
-                                    <div
-                                        className={styles.inlineStage}
-                                        data-keep={feature.keep}
-                                    >
-                                        <Phone>
-                                            <Image
-                                                src={feature.image}
-                                                alt={feature.alt}
-                                                sizes={PHONE_SIZES}
-                                                quality={90}
-                                            />
-                                        </Phone>
-                                    </div>
+                                    <FeaturePhone feature={feature} />
                                 </section>
                             ))}
                         </div>
@@ -362,9 +523,9 @@ export default function SimpleScripturePage() {
                         <div className={styles.ipadText}>
                             <h2>More room on iPad</h2>
                             <p>
-                                SimpleScripture is optimised for the iPad's
-                                bigger screen. It's a great companion for your
-                                study of God's Word.
+                                SimpleScripture is optimised for the iPad’s
+                                bigger screen. It’s a great companion for your
+                                study of God’s Word.
                             </p>
                         </div>
                         <div className={styles.tablet}>
@@ -372,7 +533,7 @@ export default function SimpleScripturePage() {
                                 <Image
                                     src={ipadDictionary}
                                     alt="The Dictionary on iPad. A list of Greek words on the left, and the entry for agape, love, on the right."
-                                    sizes="(min-width: 900px) 600px, 92vw"
+                                    sizes={`${SIDE_BY_SIDE} 600px, 92vw`}
                                     quality={90}
                                 />
                             </div>
@@ -421,7 +582,7 @@ export default function SimpleScripturePage() {
                 </footer>
             </div>
             <noscript>
-                <style>{`.${styles.inlineStage}{display:block !important}`}</style>
+                <style>{`.${styles.inlineStage}{display:flex !important}`}</style>
             </noscript>
         </>
     );
